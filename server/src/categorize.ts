@@ -2,7 +2,6 @@ import { prisma } from "./db.js";
 
 /**
  * Vraća id kategorije ako neko pravilo korisnika odgovara opisu, inače null.
- * Duže ključne reči imaju prednost (preciznije su).
  */
 export async function categorize(userId: number, description: string): Promise<number | null> {
   const rules = await prisma.rule.findMany({ where: { userId } });
