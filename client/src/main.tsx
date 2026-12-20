@@ -3,3 +3,10 @@ import App from "./App";
 import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+// Service worker samo u produkcijskoj verziji (da ne smeta pri razvoju)
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  });
+}
