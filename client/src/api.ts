@@ -6,6 +6,10 @@ export interface Transaction {
   date: string;
   category: Category | null;
 }
+export interface Summary {
+  total: number;
+  byCategory: { categoryId: number | null; name: string; color: string; total: number }[];
+}
 
 const getToken = () => localStorage.getItem("token");
 export const setToken = (t: string | null) =>
@@ -32,10 +36,13 @@ export const api = {
   register: (email: string, password: string) =>
     request<{ token: string }>("/auth/register", { method: "POST", body: JSON.stringify({ email, password }) }),
   categories: () => request<Category[]>("/categories"),
-  transactions: () => request<Transaction[]>("/transactions"),
+  transactions: (month?: string) => request<Transaction[]>(`/transactions${month ? `?month=${month}` : ""}`),
+  summary: (month: string) => request<Summary>(`/transactions/summary?month=${month}`),
   addTransaction: (body: { amount: number; description: string; date: string; categoryId?: number | null }) =>
     request<Transaction>("/transactions", { method: "POST", body: JSON.stringify(body) }),
   updateTransaction: (id: number, body: { categoryId: number | null }) =>
     request<Transaction>(`/transactions/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   deleteTransaction: (id: number) => request<void>(`/transactions/${id}`, { method: "DELETE" }),
+  addRule: (keyword: string, categoryId: number) =>
+    request<unknown>("/rules", { method: "POST", body: JSON.stringify({ keyword, categoryId }) }),
 };

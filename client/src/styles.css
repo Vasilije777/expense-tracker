@@ -1,15 +1,83 @@
+:root {
+  --bg: #070b16;
+  --bg-glow: #0c1530;
+  --card: #0f172a;
+  --card-border: #1e2a4a;
+  --input: #0b1224;
+  --text: #e6ecff;
+  --muted: #8b9bc4;
+  --accent: #3b82f6;
+  --accent-2: #22d3ee;
+  --danger: #fb7185;
+  color-scheme: dark;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; background: #f3f4f6; color: #111827; }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: radial-gradient(1200px 600px at 20% -10%, var(--bg-glow), transparent), var(--bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+h1, h2 { margin: 0; letter-spacing: -0.01em; }
+h1 { background: linear-gradient(90deg, #fff, #93c5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
 .container { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
 header { display: flex; justify-content: space-between; align-items: center; }
-.card { background: #fff; border-radius: 12px; padding: 16px; margin: 16px auto; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 10px; max-width: 800px; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+
+.card {
+  background: linear-gradient(180deg, rgba(20, 30, 60, .55), rgba(15, 23, 42, .9));
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 16px auto;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+  display: flex; flex-direction: column; gap: 10px; max-width: 800px;
+}
 .card.row { flex-direction: row; flex-wrap: wrap; }
 .card.row input { flex: 1; min-width: 120px; }
 form.card:not(.row) { max-width: 360px; margin-top: 15vh; }
-input, select, button { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #d1d5db; }
-button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
-button.link { background: none; color: #2563eb; padding: 4px; }
+
+input, select, button { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--card-border); }
+input, select { background: var(--input); color: var(--text); }
+input::placeholder { color: #5b6b94; }
+input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, .25); }
+
+button {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #fff; border: none; cursor: pointer; font-weight: 500;
+  transition: filter .15s, transform .05s;
+}
+button:hover { filter: brightness(1.12); }
+button:active { transform: translateY(1px); }
+button.link { background: none; color: #60a5fa; padding: 4px 6px; font-weight: 400; }
+button.link:hover { color: var(--accent-2); filter: none; }
+button.small { font-size: 13px; }
+
 table.card { display: table; width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 8px; border-bottom: 1px solid #f3f4f6; }
-.num { text-align: right; }
-.error { color: #dc2626; margin: 0; }
+th { color: var(--muted); font-weight: 500; font-size: 13px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--card-border); }
+tbody tr:hover { background: rgba(59, 130, 246, .06); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.error { color: var(--danger); margin: 0; }
+
+/* Dashboard */
+.muted { color: var(--muted); font-size: 14px; }
+.right { text-align: right; }
+.big { font-size: 30px; font-weight: 600; background: linear-gradient(90deg, #fff, var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.dash { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.chart { flex: 1 1 220px; min-width: 200px; }
+.legend { flex: 1 1 260px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.legend-row { display: flex; align-items: center; gap: 8px; }
+.legend-row .name { flex: 1; }
+.legend-row .amount { font-variant-numeric: tabular-nums; min-width: 90px; text-align: right; }
+.dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+.bar { height: 6px; background: #16213f; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.bar > div { height: 100%; border-radius: 3px; }
+
+.rule-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rule-form input { flex: 1; min-width: 120px; }
