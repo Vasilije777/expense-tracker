@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  categories   Category[]
+  transactions Transaction[]
+  rules        Rule[]
+}
+
+model Category {
+  id           Int           @id @default(autoincrement())
+  userId       Int
+  name         String
+  color        String        @default("#6b7280")
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  rules        Rule[]
+
+  @@unique([userId, name])
+}
+
+model Transaction {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  amount      Decimal   @db.Decimal(12, 2)
+  description String
+  date        DateTime
+  categoryId  Int?
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+}
+
+model Rule {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  keyword    String
+  categoryId Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
