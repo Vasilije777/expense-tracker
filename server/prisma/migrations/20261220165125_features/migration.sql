@@ -1,5 +1,5 @@
 -- AlterTable
-ALTER TABLE `transaction` ADD COLUMN `type` ENUM('EXPENSE', 'INCOME') NOT NULL DEFAULT 'EXPENSE';
+ALTER TABLE `Transaction` ADD COLUMN `type` ENUM('EXPENSE', 'INCOME') NOT NULL DEFAULT 'EXPENSE';
 
 -- CreateTable
 CREATE TABLE `Budget` (
