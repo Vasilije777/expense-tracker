@@ -24,7 +24,7 @@ mysql -u root -p -e "CREATE DATABASE expense_tracker CHARACTER SET utf8mb4;"
 
 # 2. Server
 cd server
-cp .env.example .env            # popuni DATABASE_URL i JWT_SECRET
+cp .env.example .env
 npm install
 npx prisma migrate dev --name features
 npm run dev                     # http://localhost:4000
@@ -35,10 +35,6 @@ npm install
 npm run dev                     # http://localhost:5173
 ```
 
-Testovi: `cd server && npm test`.
-
-### AI funkcije
-Bez ključa sve ostalo radi normalno, a AI tab javlja da nije podešen.
 
 ## Uvoz CSV izvoda
 - Zaglavlje mora imati kolone kao što su *Datum*, *Opis/Svrha/Primalac* i *Iznos* ili *Zaduženje/Odobrenje*.
@@ -58,4 +54,3 @@ Bez ključa sve ostalo radi normalno, a AI tab javlja da nije podešen.
 ## Poznata ograničenja
 - Jedna valuta (prikaz u RSD formatu).
 - Ponavljajuće stavke se ne nadoknađuju za mesece u kojima aplikacija nije otvarana.
-- Nema oporavka lozinke.
