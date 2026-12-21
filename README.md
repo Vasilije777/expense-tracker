@@ -38,7 +38,6 @@ npm run dev                     # http://localhost:5173
 Testovi: `cd server && npm test`.
 
 ### AI funkcije
-Dodaj `ANTHROPIC_API_KEY` u `server/.env` i restartuj server. Model se može promeniti preko `ANTHROPIC_MODEL`.
 Bez ključa sve ostalo radi normalno, a AI tab javlja da nije podešen.
 
 ## Uvoz CSV izvoda
@@ -49,13 +48,12 @@ Bez ključa sve ostalo radi normalno, a AI tab javlja da nije podešen.
 ## Deploy (okvirno)
 - **Baza:** bilo koji MySQL (Railway, PlanetScale alternative, Aiven...).
 - **Server** (Railway/Render): build `npm install && npm run build`, start `npx prisma migrate deploy && npm start`.
-  Env: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (adresa klijenta), opciono `ANTHROPIC_API_KEY`.
 - **Klijent** (Vercel/Netlify): root `client/`, build `npm run build`, izlaz `dist`.
   Env: `VITE_API_URL` = adresa servera (bez `/api` na kraju).
 
 ## API (skraćeno)
 `/api/auth/*`, `/api/categories`, `/api/rules`, `/api/transactions` (+ `/summary`, `/export.csv`), `/api/budgets`,
-`/api/goals`, `/api/recurring` (+ `/run`), `/api/import/preview|commit`, `/api/insights`, `/api/ai/advice|ask|categorize`.
+`/api/goals`, `/api/recurring` (+ `/run`), `/api/import/preview|commit`, `/api/insights`.
 
 ## Poznata ograničenja
 - Jedna valuta (prikaz u RSD formatu).

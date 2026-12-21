@@ -5,7 +5,6 @@ import Budgets from "./pages/Budgets";
 import Goals from "./pages/Goals";
 import Recurring from "./pages/Recurring";
 import Import from "./pages/Import";
-import Assistant from "./pages/Assistant";
 
 function Auth({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -87,7 +86,6 @@ function Shell({ onLogout }: { onLogout: () => void }) {
           {tab === "ciljevi" && <Goals />}
           {tab === "ponavljajuce" && <Recurring />}
           {tab === "uvoz" && <Import />}
-          {tab === "ai" && <Assistant month={month} />}
         </>
       )}
     </div>
