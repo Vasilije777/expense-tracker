@@ -1,26 +1,48 @@
 import { Router } from "express";
-import { z } from "zod";
-import { prisma } from "../db.js";
+import { PrismaClient } from "@prisma/client";
 
+const prisma = new PrismaClient();
 export const categoriesRouter = Router();
 
-categoriesRouter.get("/", async (_req, res) => {
-  const categories = await prisma.category.findMany({
-    where: { userId: res.locals.userId },
-    orderBy: { name: "asc" },
-  });
-  res.json(categories);
+categoriesRouter.get("/", async (req: any, res, next) => {
+  try {
+    const userId = Number(req.userId ?? req.user?.id);
+    const categories = await prisma.category.findMany({
+      where: { userId },
+      orderBy: { name: "asc" },
+    });
+    res.json(categories);
+  } catch (err) {
+    next(err);
+  }
 });
 
-const body = z.object({ name: z.string().min(1).max(50), color: z.string().optional() });
-
-categoriesRouter.post("/", async (req, res) => {
-  const parsed = body.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
+categoriesRouter.post("/", async (req: any, res, next) => {
   try {
-    const cat = await prisma.category.create({ data: { ...parsed.data, userId: res.locals.userId } });
-    res.status(201).json(cat);
-  } catch {
-    res.status(409).json({ error: "Kategorija sa tim imenom već postoji" });
+    const userId = Number(req.userId ?? req.user?.id);
+    const name = String(req.body?.name ?? "").trim();
+    const color =
+      typeof req.body?.color === "string" && req.body.color.trim()
+        ? req.body.color.trim()
+        : "#6b7280";
+
+    if (!name) {
+      return res.status(400).json({ error: "Naziv kategorije je obavezan." });
+    }
+
+    const existing = await prisma.category.findFirst({
+      where: { userId, name },
+    });
+    if (existing) return res.status(200).json(existing);
+
+    const created = await prisma.category.create({
+      data: { userId, name, color },
+    });
+    res.status(201).json(created);
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      return res.status(409).json({ error: "Kategorija već postoji." });
+    }
+    next(err);
   }
 });
