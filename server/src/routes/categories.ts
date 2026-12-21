@@ -1,48 +1,52 @@
 import { Router } from "express";
-import { PrismaClient } from "@prisma/client";
+import { z } from "zod";
+import { prisma } from "../db.js";
 
-const prisma = new PrismaClient();
 export const categoriesRouter = Router();
 
-categoriesRouter.get("/", async (req: any, res, next) => {
+const body = z.object({
+  name: z.string().trim().min(1).max(50),
+  color: z.string().trim().optional(),
+});
+
+categoriesRouter.get("/", async (_req, res) => {
+  const userId = Number(res.locals.userId);
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(401).json({ error: "Neautorizovan pristup" });
+  }
+
   try {
-    const userId = Number(req.userId ?? req.user?.id);
     const categories = await prisma.category.findMany({
       where: { userId },
       orderBy: { name: "asc" },
     });
     res.json(categories);
-  } catch (err) {
-    next(err);
+  } catch {
+    res.status(500).json({ error: "Greška pri učitavanju kategorija" });
   }
 });
 
-categoriesRouter.post("/", async (req: any, res, next) => {
+categoriesRouter.post("/", async (req, res) => {
+  const userId = Number(res.locals.userId);
+  if (!Number.isInteger(userId) || userId <= 0) {
+    return res.status(401).json({ error: "Neautorizovan pristup" });
+  }
+
+  const parsed = body.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.issues[0].message });
+  }
+
   try {
-    const userId = Number(req.userId ?? req.user?.id);
-    const name = String(req.body?.name ?? "").trim();
-    const color =
-      typeof req.body?.color === "string" && req.body.color.trim()
-        ? req.body.color.trim()
-        : "#6b7280";
-
-    if (!name) {
-      return res.status(400).json({ error: "Naziv kategorije je obavezan." });
-    }
-
-    const existing = await prisma.category.findFirst({
-      where: { userId, name },
+    const cat = await prisma.category.create({
+      data: {
+        name: parsed.data.name,
+        ...(parsed.data.color ? { color: parsed.data.color } : {}),
+        userId,
+      },
     });
-    if (existing) return res.status(200).json(existing);
-
-    const created = await prisma.category.create({
-      data: { userId, name, color },
-    });
-    res.status(201).json(created);
-  } catch (err: any) {
-    if (err?.code === "P2002") {
-      return res.status(409).json({ error: "Kategorija već postoji." });
-    }
-    next(err);
+    res.status(201).json(cat);
+  } catch {
+    res.status(409).json({ error: "Kategorija sa tim imenom već postoji" });
   }
 });
