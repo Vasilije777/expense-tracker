@@ -1,0 +1,23 @@
+.eu-stack { display: flex; flex-direction: column; gap: 10px; }
+.eu-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.eu-grow { flex: 1; min-width: 0; }
+.eu-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--card-border); border-radius: 10px; color: var(--text); text-decoration: none; background: rgba(11, 18, 36, .5); }
+.eu-link:hover { border-color: var(--accent); }
+.eu-transfer { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid var(--card-border); }
+.eu-transfer-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; }
+.eu-amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+.eu-qr { background: #fff; padding: 8px; border-radius: 8px; width: fit-content; }
+.eu-qr img { display: block; width: 220px; height: 220px; }
+.eu-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.eu-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--card-border); font-size: 13px; font-variant-numeric: tabular-nums; }
+.eu-chip.pos { color: #34d399; border-color: rgba(52, 211, 153, .4); }
+.eu-chip.neg { color: var(--danger); border-color: rgba(251, 113, 133, .4); }
+.eu-expense { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--card-border); }
+.eu-participants { display: flex; flex-wrap: wrap; gap: 8px; }
+.eu-participants label { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--card-border); border-radius: 999px; font-size: 14px; }
+.eu-participants input[type="checkbox"] { width: auto; }
+.eu-exact { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: center; }
+.eu-ok { color: #34d399; }
+.eu-warn { color: #fbbf24; }
+.eu-member-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; }
+@media (max-width: 520px) { .eu-member-row { grid-template-columns: 1fr; } }

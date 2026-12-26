@@ -23,6 +23,8 @@ model User {
   budgets      Budget[]
   recurring    Recurring[]
   goals        Goal[]
+  evenupGroups  ExpenseGroup[] @relation("EvenupGroupCreator")
+  evenupMembers GroupMember[]  @relation("EvenupMemberUser")
 }
 
 model Category {
@@ -98,4 +100,88 @@ model Goal {
   deadline  DateTime?
   createdAt DateTime  @default(now())
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+
+// ================= EvenUp (podela troškova u društvu) =================
+// Imena tabela imaju prefiks "evenup_" da ne mogu da se sudare sa postojećim tabelama.
+
+model ExpenseGroup {
+  id          Int            @id @default(autoincrement())
+  name        String
+  currency    String         @default("RSD") @db.VarChar(3)
+  shareToken  String         @unique
+  createdById Int?
+  createdAt   DateTime       @default(now())
+  createdBy   User?          @relation("EvenupGroupCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  members     GroupMember[]
+  expenses    GroupExpense[]
+  settlements Settlement[]
+
+  @@map("evenup_group")
+}
+
+model GroupMember {
+  id            Int            @id @default(autoincrement())
+  groupId       Int
+  name          String
+  bankAccount   String?
+  userId        Int? // povezan nalog (ako je član ulogovan korisnik aplikacije)
+  createdAt     DateTime       @default(now())
+  group         ExpenseGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user          User?          @relation("EvenupMemberUser", fields: [userId], references: [id], onDelete: SetNull)
+  paidExpenses  GroupExpense[] @relation("EvenupPaidBy")
+  splits        ExpenseSplit[]
+  settlementsOut Settlement[]  @relation("EvenupSettleFrom")
+  settlementsIn  Settlement[]  @relation("EvenupSettleTo")
+
+  @@unique([groupId, userId])
+  @@index([groupId])
+  @@map("evenup_member")
+}
+
+model GroupExpense {
+  id        Int            @id @default(autoincrement())
+  groupId   Int
+  title     String
+  amount    Decimal        @db.Decimal(12, 2)
+  currency  String         @db.VarChar(3)
+  paidById  Int
+  date      DateTime
+  createdAt DateTime       @default(now())
+  group     ExpenseGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidBy    GroupMember    @relation("EvenupPaidBy", fields: [paidById], references: [id])
+  splits    ExpenseSplit[]
+
+  @@index([groupId, date])
+  @@map("evenup_expense")
+}
+
+model ExpenseSplit {
+  id         Int          @id @default(autoincrement())
+  expenseId  Int
+  memberId   Int
+  share      Decimal      @db.Decimal(12, 2)
+  importedAt DateTime? // kad je ovaj udeo uvezen u lične Troškove
+  expense    GroupExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  member     GroupMember  @relation(fields: [memberId], references: [id])
+
+  @@unique([expenseId, memberId])
+  @@map("evenup_split")
+}
+
+model Settlement {
+  id        Int          @id @default(autoincrement())
+  groupId   Int
+  fromId    Int // ko je platio
+  toId      Int // kome je plaćeno
+  amount    Decimal      @db.Decimal(12, 2)
+  currency  String       @db.VarChar(3)
+  createdAt DateTime     @default(now())
+  group     ExpenseGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  from      GroupMember  @relation("EvenupSettleFrom", fields: [fromId], references: [id])
+  to        GroupMember  @relation("EvenupSettleTo", fields: [toId], references: [id])
+
+  @@index([groupId])
+  @@map("evenup_settlement")
 }
