@@ -5,6 +5,8 @@ import Budgets from "./pages/Budgets";
 import Goals from "./pages/Goals";
 import Recurring from "./pages/Recurring";
 import Import from "./pages/Import";
+import EvenUp from "./pages/EvenUp";
+import EvenUpGroup from "./pages/EvenUpGroup";
 
 function Auth({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -44,6 +46,7 @@ const TABS = [
   { id: "ponavljajuce", label: "Ponavljajuće", monthly: false },
   { id: "uvoz", label: "Uvoz", monthly: false },
   { id: "ai", label: "AI asistent", monthly: true },
+  { id: "evenup", label: "EvenUp", monthly: false },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -86,6 +89,7 @@ function Shell({ onLogout }: { onLogout: () => void }) {
           {tab === "ciljevi" && <Goals />}
           {tab === "ponavljajuce" && <Recurring />}
           {tab === "uvoz" && <Import />}
+          {tab === "evenup" && <EvenUp />}
         </>
       )}
     </div>
@@ -94,6 +98,8 @@ function Shell({ onLogout }: { onLogout: () => void }) {
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(isLoggedIn());
+  const evenupToken = location.pathname.match(/^\/evenup\/([A-Za-z0-9_-]{10,})\/?$/)?.[1];
+  if (evenupToken) return <EvenUpGroup token={evenupToken} />;
   return loggedIn ? (
     <Shell onLogout={() => { setToken(null); setLoggedIn(false); }} />
   ) : (
