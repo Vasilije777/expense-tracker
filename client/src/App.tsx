@@ -45,7 +45,6 @@ const TABS = [
   { id: "ciljevi", label: "Ciljevi", monthly: false },
   { id: "ponavljajuce", label: "Ponavljajuće", monthly: false },
   { id: "uvoz", label: "Uvoz", monthly: false },
-  { id: "ai", label: "AI asistent", monthly: true },
   { id: "evenup", label: "EvenUp", monthly: false },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
